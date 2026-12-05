@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # --- Variables ---
-APP_NAME="hopital"
+APP_NAME="sante"
 SRC_DIR="src/main/java"
 WEB_DIR="src/main/webapp"
 BUILD_DIR="build"
