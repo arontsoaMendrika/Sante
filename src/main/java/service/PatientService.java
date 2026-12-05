@@ -25,6 +25,9 @@ public class PatientService {
     @Autowired
     private SituationRepository situationRepository;
 
+    @Autowired
+    private PatientQrCodeService patientQrCodeService;
+
     public List<Patient> lister() {
         return patientRepository.findAllByOrderByNomAscPrenomAsc();
     }
@@ -80,7 +83,8 @@ public class PatientService {
             patient.setSituation(situation);
         }
 
-        patientRepository.save(patient);
+        Patient patientEnregistre = patientRepository.save(patient);
+        patientQrCodeService.generer(patientEnregistre);
         return null;
     }
 

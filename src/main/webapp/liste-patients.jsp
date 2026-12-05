@@ -45,6 +45,7 @@
             <td><%= esc(p.getSituation() == null ? null : p.getSituation().getSituation()) %></td>
             <td><%= esc(p.getTelephone()) %></td>
             <td>
+                <a href="<%= ctx %>/patient/details?id_patient=<%= p.getIdPatient() %>">Fiche détaillée</a>
                 <a href="<%= ctx %>/patient/edit?id_patient=<%= p.getIdPatient() %>">Modifier</a>
                 <form class="inline" action="<%= ctx %>/patient/delete" method="POST"
                       onsubmit="return confirm('Supprimer ce patient ?');">
