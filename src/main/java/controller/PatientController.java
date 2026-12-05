@@ -6,6 +6,7 @@ import main.java.annotation.RequestParam;
 import main.java.annotation.UrlMapping;
 import main.java.model.Patient;
 import main.java.service.PatientService;
+import main.java.service.PatientQrCodeService;
 import main.java.util.ModelAndView;
 import main.java.util.SpringContextBridge;
 
@@ -42,6 +43,21 @@ public class PatientController {
         return formulaire(p, null);
     }
 
+    @UrlMapping(value = "/patient/details", method = HttpMethod.GET)
+    public ModelAndView details(@RequestParam int id_patient) {
+        Patient patient = patientService().trouver(id_patient);
+        if (patient == null) {
+            return new ModelAndView("redirect:/patient/list");
+        }
+
+        ModelAndView mv = new ModelAndView("fiche-details-patient");
+        mv.addObject("patient", patient);
+        PatientQrCodeService qrService = qrCodeService();
+        mv.addObject("qrDisponible", qrService.estDisponible(patient));
+        mv.addObject("qrUrl", qrService.urlImage(patient));
+        return mv;
+    }
+
     @UrlMapping(value = "/patient/update", method = HttpMethod.POST)
     public ModelAndView update(Patient patient) {
         String erreur = patientService().enregistrer(patient);
@@ -68,6 +84,10 @@ public class PatientController {
 
     private PatientService patientService() {
         return SpringContextBridge.getBean(PatientService.class);
+    }
+
+    private PatientQrCodeService qrCodeService() {
+        return SpringContextBridge.getBean(PatientQrCodeService.class);
     }
 
 }
