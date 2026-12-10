@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import main.java.model.Patient;
 import main.java.model.Sexe;
@@ -26,7 +28,7 @@ public class PatientService {
     private SituationRepository situationRepository;
 
     @Autowired
-    private PatientQrCodeService patientQrCodeService;
+    private PatientQueueProducer patientQueueProducer;
 
     public List<Patient> lister() {
         return patientRepository.findAllByOrderByNomAscPrenomAsc();
@@ -83,8 +85,21 @@ public class PatientService {
             patient.setSituation(situation);
         }
 
+        boolean nouveau = patient.getIdPatient() == 0;
         Patient patientEnregistre = patientRepository.save(patient);
-        patientQrCodeService.generer(patientEnregistre);
+
+        // Sprint 3 : on envoie l'id dans RabbitMQ seulement APRES le commit,
+        // sinon le consumer pourrait lire un id qui n'existe pas encore en base.
+        if (nouveau) {
+            int id = patientEnregistre.getIdPatient();
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            patientQueueProducer.publier(id);
+                        }
+                    });
+        }
         return null;
     }
 
